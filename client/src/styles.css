@@ -122,3 +122,151 @@ body {
   padding: 24px;
   color: var(--cancelled);
 }
+
+.board-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.board-header h1 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reset-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.reset-link:hover {
+  color: #1a1a1a;
+}
+
+.station-picker {
+  position: relative;
+  display: inline-block;
+}
+
+.station-picker input {
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: white;
+  min-width: 220px;
+}
+
+.station-picker .results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-height: 280px;
+  overflow-y: auto;
+  min-width: 280px;
+  font-weight: normal;
+  font-size: 0.9rem;
+}
+
+.station-picker .result {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.station-picker .result.selected,
+.station-picker .result:hover {
+  background: #f3f4f6;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 4px 4px 4px 12px;
+  font-size: 0.85rem;
+}
+
+.chip-label {
+  white-space: nowrap;
+}
+
+.chip-remove {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  background: #f3f4f6;
+  color: #1a1a1a;
+}
+
+.chip-add {
+  background: none;
+  border: 1px dashed #9ca3af;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip-add:hover {
+  border-color: #4b5563;
+  color: #1a1a1a;
+}
+
+.chip-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip-cancel {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.empty {
+  color: var(--muted);
+  font-style: italic;
+}
