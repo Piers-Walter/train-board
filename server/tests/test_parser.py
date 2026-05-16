@@ -10,8 +10,7 @@ def test_parse_search_on_time_service(fixture_text):
 
     assert len(summaries) == 2
     first = summaries[0]
-    assert first.service_id == "W12345"
-    assert first.run_date == "2026-05-16"
+    assert first.service_id == "gb-nr:W12345:2026-05-16"
     assert first.scheduled == "09:14"
     assert first.expected == "09:17"
     assert first.delay_minutes == 3
@@ -73,12 +72,29 @@ def test_parse_service_detail_missing_origin_returns_none(fixture_text):
 
 def test_parse_service_detail_handles_overnight():
     raw = {
-        "locations": [
-            {"crs": "LET", "gbttBookedDeparture": "2350"},
-            {"crs": "STV", "gbttBookedArrival": "2355",
-             "gbttBookedDeparture": "2356"},
-            {"crs": "FPK", "gbttBookedArrival": "0010"},
-        ]
+        "service": {
+            "locations": [
+                {
+                    "location": {"shortCodes": ["LET"]},
+                    "temporalData": {
+                        "departure": {"scheduleAdvertised": "2026-05-16T23:50:00+01:00"}
+                    }
+                },
+                {
+                    "location": {"shortCodes": ["STV"]},
+                    "temporalData": {
+                        "arrival": {"scheduleAdvertised": "2026-05-16T23:55:00+01:00"},
+                        "departure": {"scheduleAdvertised": "2026-05-16T23:56:00+01:00"}
+                    }
+                },
+                {
+                    "location": {"shortCodes": ["FPK"]},
+                    "temporalData": {
+                        "arrival": {"scheduleAdvertised": "2026-05-17T00:10:00+01:00"}
+                    }
+                }
+            ]
+        }
     }
 
     journey, stops = parse_service_detail(raw, origin_crs="LET", dest_crs="FPK")

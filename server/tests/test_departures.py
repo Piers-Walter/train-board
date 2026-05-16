@@ -1,5 +1,4 @@
 import json
-from datetime import date
 
 import pytest
 
@@ -19,9 +18,8 @@ class StubRttClient:
         self.search_calls += 1
         return self.search_resp
 
-    async def service(self, service_uid, run_date):
+    async def service(self, unique_identity: str):
         self.service_calls += 1
-        assert isinstance(run_date, date)
         return self.service_resp
 
 

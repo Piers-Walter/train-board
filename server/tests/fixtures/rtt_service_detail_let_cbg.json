@@ -1,22 +1,67 @@
 {
-  "serviceUid": "W12345",
-  "runDate": "2026-05-16",
-  "locations": [
-    {"crs": "LET", "description": "Letchworth Garden City",
-     "gbttBookedDeparture": "0914"},
-    {"crs": "BAL", "description": "Baldock",
-     "gbttBookedArrival": "0918", "gbttBookedDeparture": "0919"},
-    {"crs": "ASF", "description": "Ashwell & Morden",
-     "gbttBookedArrival": "0924", "gbttBookedDeparture": "0925"},
-    {"crs": "ROY", "description": "Royston",
-     "gbttBookedArrival": "0931", "gbttBookedDeparture": "0932"},
-    {"crs": "MEL", "description": "Meldreth",
-     "gbttBookedArrival": "0937", "gbttBookedDeparture": "0938"},
-    {"crs": "SED", "description": "Shepreth",
-     "gbttBookedArrival": "0941", "gbttBookedDeparture": "0942"},
-    {"crs": "FOX", "description": "Foxton",
-     "gbttBookedArrival": "0945", "gbttBookedDeparture": "0946"},
-    {"crs": "CBG", "description": "Cambridge",
-     "gbttBookedArrival": "0952"}
-  ]
+  "systemStatus": {"realtimeNetworkRail": "OK", "rttCore": "OK"},
+  "query": {"uniqueIdentity": "gb-nr:W12345:2026-05-16"},
+  "service": {
+    "scheduleMetadata": {
+      "identity": "W12345",
+      "uniqueIdentity": "gb-nr:W12345:2026-05-16",
+      "departureDate": "2026-05-16"
+    },
+    "locations": [
+      {
+        "location": {"description": "Letchworth Garden City", "shortCodes": ["LET"]},
+        "temporalData": {
+          "departure": {"scheduleAdvertised": "2026-05-16T09:14:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Baldock", "shortCodes": ["BAL"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:18:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:19:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Ashwell & Morden", "shortCodes": ["ASF"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:24:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:25:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Royston", "shortCodes": ["ROY"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:31:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:32:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Meldreth", "shortCodes": ["MEL"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:37:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:38:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Shepreth", "shortCodes": ["SED"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:41:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:42:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Foxton", "shortCodes": ["FOX"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:45:00+01:00"},
+          "departure": {"scheduleAdvertised": "2026-05-16T09:46:00+01:00"}
+        }
+      },
+      {
+        "location": {"description": "Cambridge", "shortCodes": ["CBG"]},
+        "temporalData": {
+          "arrival": {"scheduleAdvertised": "2026-05-16T09:52:00+01:00"}
+        }
+      }
+    ]
+  }
 }

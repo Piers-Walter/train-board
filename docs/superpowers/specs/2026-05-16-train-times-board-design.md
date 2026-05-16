@@ -3,7 +3,7 @@
 A small web app that displays live train departures from a configurable origin
 station (default: Letchworth Garden City, `LET`) to a configurable list of
 destinations. Each destination renders as its own column. Data comes from the
-[Realtime Trains API](https://api.rtt.io/).
+[Realtime Trains v2 API](https://data.rtt.io/).
 
 ## Goals
 
@@ -49,8 +49,7 @@ Loaded by the server via `pydantic-settings` from `.env`:
 
 | Key | Required | Default | Description |
 |---|---|---|---|
-| `RTT_USERNAME` | yes | — | Realtime Trains API username |
-| `RTT_PASSWORD` | yes | — | Realtime Trains API password |
+| `RTT_ACCESS_TOKEN` | yes | — | Realtime Trains v2 API bearer token |
 | `ORIGIN_CRS` | no | `LET` | 3-letter CRS code for the origin station |
 | `DESTINATION_CRS` | no | `CBG,KGX,STP` | Comma-separated CRS list, in display order |
 | `CACHE_TTL_SECONDS` | no | `60` | TTL for the `/search` response cache |
@@ -64,28 +63,34 @@ Invalid CRS codes log a warning at startup and are skipped from `/api/config`.
 ### Modules
 
 - **`config.py`** — `Settings` (pydantic-settings) loaded from `.env`.
-- **`rtt_client.py`** — Thin async wrapper around the RTT REST API using
-  `httpx.AsyncClient` with HTTP basic auth. Two methods:
+- **`rtt_client.py`** — Thin async wrapper around the RTT v2 REST API using
+  `httpx.AsyncClient` with HTTP Bearer token auth (`Authorization: Bearer <token>`).
+  Base URL: `https://data.rtt.io`. Two methods:
   - `search(origin: str, destination: str) -> RawSearchResponse` — calls
-    `/json/search/{origin}/to/{destination}`. Returns the list of departures
-    with summary info only (times, destination, platform, cancellation).
-  - `service(service_uid: str, run_date: date) -> RawServiceResponse` —
-    calls `/json/service/{uid}/{yyyy}/{mm}/{dd}`. Returns full per-service
-    detail including `locations[]` (the calling pattern), needed to compute
-    journey time and stop count.
+    `GET /rtt/location?code=gb-nr:{origin}&filterTo=gb-nr:{destination}`.
+    Returns the list of departures with summary info only (times, destination,
+    platform, cancellation).
+  - `service(unique_identity: str) -> RawServiceResponse` — calls
+    `GET /rtt/service?uniqueIdentity={unique_identity}` where `unique_identity`
+    is the namespaced form e.g. `gb-nr:W12345:2026-05-16`. Returns full
+    per-service detail including `service.locations[]` (the calling pattern),
+    needed to compute journey time and stop count.
 
   No business logic; just I/O + JSON decode.
 - **`models.py`** — Public pydantic models the API returns. See below.
 - **`parser.py`** — Pure functions:
   - `parse_search(raw, dest_crs) -> list[ServiceSummary]` — turns the search
     response into typed summaries (times, delay, platform, cancellation,
-    `service_uid`, `run_date`).
+    `service_id` as the full namespaced uniqueIdentity). Times are full ISO 8601
+    strings in the v2 API; the parser extracts `"HH:MM"` using `fromisoformat`.
   - `parse_service_detail(raw, origin_crs, dest_crs) -> tuple[int | None, int | None]` —
     returns `(journey_minutes, calling_points_count)` from the per-service
-    detail's `locations[]`. **Computed from scheduled times only**
-    (`gbttBookedDeparture` / `gbttBookedArrival`), never realtime times, so
-    that the result is an immutable property of the service run and a
-    cached service-detail response stays correct as delays accrue.
+    detail's `service.locations[]`. Each location's CRS is `location.shortCodes[0]`.
+    **Computed from scheduled times only** (`temporalData.departure/arrival.scheduleAdvertised`),
+    never realtime times, so that the result is an immutable property of the
+    service run and a cached service-detail response stays correct as delays accrue.
+    Journey minutes are computed via `datetime.fromisoformat` subtraction (handles
+    overnight correctly without hand-rolled midnight-wrap logic).
 
   Pure, easy to unit-test from captured fixtures.
 
@@ -103,7 +108,7 @@ Invalid CRS codes log a warning at startup and are skipped from `/api/config`.
 
 ```python
 class Service(BaseModel):
-    service_id: str          # RTT serviceUid
+    service_id: str          # RTT uniqueIdentity (e.g. "gb-nr:W12345:2026-05-16")
     scheduled: str           # "HH:MM"
     expected: str            # "HH:MM" (== scheduled if on-time)
     delay_minutes: int       # 0 if on-time, negative if early
@@ -215,7 +220,7 @@ server: { proxy: { '/api': 'http://localhost:8000' } }
 ```
 Browser ── GET /api/departures/CBG ─▶ FastAPI ─ cache hit? ──▶ Service[]
                                          │ miss
-                                         └─ httpx ─▶ RTT API (basic auth)
+                                         └─ httpx ─▶ RTT v2 API (Bearer token)
                                                        │
                                                        └─ parse, cache, return
 ```
@@ -260,10 +265,11 @@ the server.
   limits for a small number of viewers. Request coalescing means concurrent
   viewers share calls. If we ever serve many clients, a persistent shared
   cache would extend this, but that is out of scope.
-- **Time zone**: RTT returns times as `HHMM` strings in UK local time. We
-  pass them through as `"HH:MM"` strings — no timezone math needed on the
-  server. The client trusts the server's strings.
-- **Station name lookup**: We rely on the RTT response's `locationDetail`
+- **Time zone**: The v2 RTT API returns full ISO 8601 timestamps with timezone
+  offset (e.g. `"2026-05-16T09:14:00+01:00"`). We extract `"HH:MM"` using
+  `datetime.fromisoformat` which respects the embedded offset — no manual
+  timezone math needed. The client trusts the server's strings.
+- **Station name lookup**: We rely on the RTT response's `destination[].location.description`
   field for the destination's human name. If a destination has no response
   yet (cold start), `/api/config` returns the CRS as the name; it'll fill in
   on the first successful fetch.

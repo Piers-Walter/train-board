@@ -1,5 +1,4 @@
 import asyncio
-from datetime import date
 from typing import Protocol
 
 from app.cache import TTLCache
@@ -13,7 +12,7 @@ from app.parser import (
 
 class RttClientProtocol(Protocol):
     async def search(self, origin_crs: str, destination_crs: str) -> dict: ...
-    async def service(self, service_uid: str, run_date: date) -> dict: ...
+    async def service(self, unique_identity: str) -> dict: ...
 
 
 class DeparturesService:
@@ -39,7 +38,7 @@ class DeparturesService:
 
         details = await asyncio.gather(
             *(
-                self._fetch_service_detail(s.service_id, s.run_date)
+                self._fetch_service_detail(s.service_id)
                 for s in summaries
             )
         )
@@ -62,14 +61,11 @@ class DeparturesService:
         )
         return parse_search(raw, dest_crs=destination_crs)
 
-    async def _fetch_service_detail(
-        self, service_uid: str, run_date_str: str
-    ) -> dict:
-        key = f"service:{service_uid}:{run_date_str}"
+    async def _fetch_service_detail(self, unique_identity: str) -> dict:
+        key = f"service:{unique_identity}"
 
         async def loader():
-            run_date = date.fromisoformat(run_date_str)
-            return await self._rtt.service(service_uid, run_date)
+            return await self._rtt.service(unique_identity)
 
         return await self._service_cache.get_or_fetch(
             key, loader, ttl=self._service_ttl

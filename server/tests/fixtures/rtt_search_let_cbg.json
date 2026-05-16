@@ -1,31 +1,65 @@
 {
-  "location": {"name": "Letchworth Garden City", "crs": "LET"},
+  "systemStatus": {"realtimeNetworkRail": "OK", "rttCore": "OK"},
   "services": [
     {
-      "serviceUid": "W12345",
-      "runDate": "2026-05-16",
-      "locationDetail": {
-        "gbttBookedDeparture": "0914",
-        "realtimeDeparture": "0917",
-        "platform": "3",
-        "platformConfirmed": true,
-        "destination": [{"description": "Cambridge", "crs": "CBG"}],
-        "isCall": true,
+      "scheduleMetadata": {
+        "identity": "W12345",
+        "uniqueIdentity": "gb-nr:W12345:2026-05-16",
+        "departureDate": "2026-05-16"
+      },
+      "temporalData": {
+        "departure": {
+          "scheduleAdvertised": "2026-05-16T09:14:00+01:00",
+          "realtimeForecast": "2026-05-16T09:17:00+01:00",
+          "realtimeActual": null,
+          "realtimeAdvertisedLateness": 3,
+          "isCancelled": false
+        },
         "displayAs": "CALL"
-      }
+      },
+      "locationMetadata": {"platform": {"planned": "3", "actual": "3"}},
+      "destination": [
+        {
+          "location": {
+            "namespace": "gb-nr",
+            "description": "Cambridge",
+            "shortCodes": ["CBG"]
+          },
+          "temporalData": {
+            "arrival": {"scheduleAdvertised": "2026-05-16T09:52:00+01:00"}
+          }
+        }
+      ],
+      "reasons": []
     },
     {
-      "serviceUid": "W12346",
-      "runDate": "2026-05-16",
-      "locationDetail": {
-        "gbttBookedDeparture": "0944",
-        "realtimeDeparture": "0944",
-        "platform": "3",
-        "platformConfirmed": true,
-        "destination": [{"description": "Cambridge", "crs": "CBG"}],
-        "isCall": true,
+      "scheduleMetadata": {
+        "identity": "W12346",
+        "uniqueIdentity": "gb-nr:W12346:2026-05-16",
+        "departureDate": "2026-05-16"
+      },
+      "temporalData": {
+        "departure": {
+          "scheduleAdvertised": "2026-05-16T09:44:00+01:00",
+          "realtimeForecast": "2026-05-16T09:44:00+01:00",
+          "realtimeAdvertisedLateness": 0,
+          "isCancelled": false
+        },
         "displayAs": "CALL"
-      }
+      },
+      "locationMetadata": {"platform": {"planned": "3", "actual": "3"}},
+      "destination": [
+        {
+          "location": {
+            "description": "Cambridge",
+            "shortCodes": ["CBG"]
+          },
+          "temporalData": {
+            "arrival": {"scheduleAdvertised": "2026-05-16T10:22:00+01:00"}
+          }
+        }
+      ],
+      "reasons": []
     }
   ]
 }

@@ -19,14 +19,13 @@ class StubRttClient:
             raise self.raise_exc
         return self.search_resp
 
-    async def service(self, service_uid, run_date):
+    async def service(self, unique_identity: str):
         return self.service_resp
 
 
 @pytest.fixture
 def settings(monkeypatch):
-    monkeypatch.setenv("RTT_USERNAME", "u")
-    monkeypatch.setenv("RTT_PASSWORD", "p")
+    monkeypatch.setenv("RTT_ACCESS_TOKEN", "mytoken")
     monkeypatch.setenv("ORIGIN_CRS", "LET")
     monkeypatch.setenv("DESTINATION_CRS", "CBG")
     return Settings(_env_file=None)

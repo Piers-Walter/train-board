@@ -1,18 +1,43 @@
 {
-  "location": {"name": "Letchworth Garden City", "crs": "LET"},
+  "systemStatus": {"realtimeNetworkRail": "OK", "rttCore": "OK"},
   "services": [
     {
-      "serviceUid": "W99999",
-      "runDate": "2026-05-16",
-      "locationDetail": {
-        "gbttBookedDeparture": "1014",
-        "platform": null,
-        "platformConfirmed": false,
-        "destination": [{"description": "Cambridge", "crs": "CBG"}],
-        "isCall": true,
-        "displayAs": "CANCELLED_CALL",
-        "cancelReasonShortText": "Signalling failure"
-      }
+      "scheduleMetadata": {
+        "identity": "W99999",
+        "uniqueIdentity": "gb-nr:W99999:2026-05-16",
+        "departureDate": "2026-05-16"
+      },
+      "temporalData": {
+        "departure": {
+          "scheduleAdvertised": "2026-05-16T10:14:00+01:00",
+          "realtimeForecast": null,
+          "realtimeActual": null,
+          "realtimeAdvertisedLateness": 0,
+          "isCancelled": true
+        },
+        "displayAs": "CANCELLED"
+      },
+      "locationMetadata": {"platform": {"planned": null, "actual": null}},
+      "destination": [
+        {
+          "location": {
+            "namespace": "gb-nr",
+            "description": "Cambridge",
+            "shortCodes": ["CBG"]
+          },
+          "temporalData": {
+            "arrival": {"scheduleAdvertised": "2026-05-16T10:52:00+01:00"}
+          }
+        }
+      ],
+      "reasons": [
+        {
+          "type": "CANCEL",
+          "code": "SG",
+          "shortText": "Signalling failure",
+          "longText": "This train has been cancelled due to a signalling failure."
+        }
+      ]
     }
   ]
 }
