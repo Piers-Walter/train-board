@@ -7,10 +7,12 @@ export async function fetchConfig(signal?: AbortSignal): Promise<AppConfig> {
 }
 
 export async function fetchDepartures(
+  origin: string,
   crs: string,
   signal?: AbortSignal,
 ): Promise<Service[]> {
-  const res = await fetch(`/api/departures/${crs}`, { signal });
+  const params = new URLSearchParams({ origin });
+  const res = await fetch(`/api/departures/${crs}?${params}`, { signal });
   if (!res.ok) throw new Error(`departures(${crs}): HTTP ${res.status}`);
   return res.json();
 }

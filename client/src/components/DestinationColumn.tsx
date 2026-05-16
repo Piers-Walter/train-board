@@ -5,11 +5,16 @@ import type { DestinationConfig, Service } from "../types";
 import { ServiceRow } from "./ServiceRow";
 
 interface Props {
+  origin: string;
   destination: DestinationConfig;
   refreshMs?: number;
 }
 
-export function DestinationColumn({ destination, refreshMs = 60_000 }: Props) {
+export function DestinationColumn({
+  origin,
+  destination,
+  refreshMs = 60_000,
+}: Props) {
   const [services, setServices] = useState<Service[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -20,7 +25,11 @@ export function DestinationColumn({ destination, refreshMs = 60_000 }: Props) {
 
     const load = async () => {
       try {
-        const data = await fetchDepartures(destination.crs, controller.signal);
+        const data = await fetchDepartures(
+          origin,
+          destination.crs,
+          controller.signal,
+        );
         if (cancelled) return;
         setServices(data);
         setError(null);
@@ -40,7 +49,7 @@ export function DestinationColumn({ destination, refreshMs = 60_000 }: Props) {
       controller.abort();
       window.clearInterval(id);
     };
-  }, [destination.crs, refreshMs]);
+  }, [origin, destination.crs, refreshMs]);
 
   return (
     <section className="column">
