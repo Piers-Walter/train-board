@@ -1,0 +1,18 @@
+{
+  "location": {"name": "Letchworth Garden City", "crs": "LET"},
+  "services": [
+    {
+      "serviceUid": "W99999",
+      "runDate": "2026-05-16",
+      "locationDetail": {
+        "gbttBookedDeparture": "1014",
+        "platform": null,
+        "platformConfirmed": false,
+        "destination": [{"description": "Cambridge", "crs": "CBG"}],
+        "isCall": true,
+        "displayAs": "CANCELLED_CALL",
+        "cancelReasonShortText": "Signalling failure"
+      }
+    }
+  ]
+}

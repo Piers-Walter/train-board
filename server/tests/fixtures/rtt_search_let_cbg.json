@@ -1,0 +1,31 @@
+{
+  "location": {"name": "Letchworth Garden City", "crs": "LET"},
+  "services": [
+    {
+      "serviceUid": "W12345",
+      "runDate": "2026-05-16",
+      "locationDetail": {
+        "gbttBookedDeparture": "0914",
+        "realtimeDeparture": "0917",
+        "platform": "3",
+        "platformConfirmed": true,
+        "destination": [{"description": "Cambridge", "crs": "CBG"}],
+        "isCall": true,
+        "displayAs": "CALL"
+      }
+    },
+    {
+      "serviceUid": "W12346",
+      "runDate": "2026-05-16",
+      "locationDetail": {
+        "gbttBookedDeparture": "0944",
+        "realtimeDeparture": "0944",
+        "platform": "3",
+        "platformConfirmed": true,
+        "destination": [{"description": "Cambridge", "crs": "CBG"}],
+        "isCall": true,
+        "displayAs": "CALL"
+      }
+    }
+  ]
+}
