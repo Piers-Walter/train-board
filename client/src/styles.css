@@ -1,1 +1,124 @@
-/* Filled in by Task 17 */
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #f6f7f9;
+  --on-time: #1f7a3a;
+  --delayed-minor: #b97000;
+  --delayed-major: #c0392b;
+  --cancelled: #c0392b;
+  --muted: #6b7280;
+}
+
+body {
+  margin: 0;
+}
+
+.board {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.board h1 {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.column {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.column-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.column-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.last-updated {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.service-row {
+  padding: 8px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.service-row:last-child {
+  border-bottom: 0;
+}
+
+.row-main {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scheduled {
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.status {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-on-time { color: var(--on-time); }
+.status-delayed-minor { color: var(--delayed-minor); }
+.status-delayed-major { color: var(--delayed-major); }
+.status-cancelled { color: var(--cancelled); }
+.status-early { color: var(--on-time); }
+
+.destination {
+  flex: 1;
+}
+
+.platform {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.row-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.cancelled .scheduled {
+  text-decoration: line-through;
+}
+
+.error {
+  background: #fff4ed;
+  color: #b04500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.stale {
+  opacity: 0.55;
+}
+
+.fatal {
+  padding: 24px;
+  color: var(--cancelled);
+}
