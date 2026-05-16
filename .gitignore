@@ -8,6 +8,8 @@ __pycache__/
 # Node
 node_modules/
 dist/
+client/src/**/*.js
+client/src/**/*.d.ts
 
 # uv
 .uv/
