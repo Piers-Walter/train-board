@@ -54,14 +54,17 @@ def create_app(
         )
 
     @app.get("/api/departures/{crs}", response_model=list[Service])
-    async def departures(crs: str, limit: int = settings.departures_limit):
+    async def departures(
+        crs: str,
+        origin: str | None = None,
+        limit: int = settings.departures_limit,
+    ):
         crs = crs.upper()
-        if crs not in settings.destination_crs:
-            raise HTTPException(status_code=404, detail="Unknown destination")
+        origin_crs = (origin or settings.origin_crs).upper()
 
         try:
             services = await departures_service.departures(
-                settings.origin_crs, crs, limit=limit
+                origin_crs, crs, limit=limit
             )
         except RttUnavailable as exc:
             raise HTTPException(
@@ -69,7 +72,6 @@ def create_app(
                 detail={"error": "rtt_unavailable", "detail": str(exc)},
             ) from exc
 
-        # Update station name cache from the first response we see.
         if services and crs not in station_names:
             station_names[crs] = services[0].destination_name
 

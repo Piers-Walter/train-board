@@ -73,6 +73,42 @@ def test_departures_returns_service_list(settings, fixture_text):
     assert body[0]["journey_minutes"] == 38
 
 
+def test_departures_uses_origin_query_param(settings, fixture_text):
+    rtt = StubRttClient(
+        search_resp=json.loads(fixture_text("rtt_search_let_cbg.json")),
+        service_resp=json.loads(fixture_text("rtt_service_detail_let_cbg.json")),
+    )
+    captured: dict[str, str] = {}
+
+    original_search = rtt.search
+
+    async def capture_search(origin, destination):
+        captured["origin"] = origin
+        captured["destination"] = destination
+        return await original_search(origin, destination)
+
+    rtt.search = capture_search  # type: ignore[assignment]
+    client = make_client(settings, rtt)
+
+    response = client.get("/api/departures/CBG?origin=stv")
+
+    assert response.status_code == 200
+    assert captured == {"origin": "STV", "destination": "CBG"}
+
+
+def test_departures_accepts_non_default_crs(settings, fixture_text):
+    """The destination-CRS allowlist has been removed."""
+    rtt = StubRttClient(
+        search_resp=json.loads(fixture_text("rtt_search_let_cbg.json")),
+        service_resp=json.loads(fixture_text("rtt_service_detail_let_cbg.json")),
+    )
+    client = make_client(settings, rtt)
+
+    response = client.get("/api/departures/ZZZ")
+
+    assert response.status_code == 200
+
+
 def test_departures_returns_502_on_rtt_failure(settings):
     rtt = StubRttClient(raise_exc=RttUnavailable("upstream down"))
     client = make_client(settings, rtt)
@@ -82,11 +118,3 @@ def test_departures_returns_502_on_rtt_failure(settings):
     assert response.status_code == 502
     body = response.json()
     assert body["detail"]["error"] == "rtt_unavailable"
-
-
-def test_departures_unknown_crs_returns_404(settings):
-    client = make_client(settings, StubRttClient())
-
-    response = client.get("/api/departures/ZZZ")
-
-    assert response.status_code == 404
