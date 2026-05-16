@@ -32,6 +32,45 @@ def _delay_minutes(scheduled_hhmm: str, expected_hhmm: str) -> int:
     return delta
 
 
+def _minutes_between(start_hhmm: str, end_hhmm: str) -> int:
+    s = int(start_hhmm[:2]) * 60 + int(start_hhmm[2:])
+    e = int(end_hhmm[:2]) * 60 + int(end_hhmm[2:])
+    delta = e - s
+    if delta < 0:
+        delta += 24 * 60
+    return delta
+
+
+def parse_service_detail(
+    raw: dict, origin_crs: str, dest_crs: str
+) -> tuple[int | None, int | None]:
+    locations = raw.get("locations") or []
+    origin_idx = next(
+        (i for i, loc in enumerate(locations) if loc.get("crs") == origin_crs),
+        None,
+    )
+    dest_idx = next(
+        (i for i, loc in enumerate(locations) if loc.get("crs") == dest_crs),
+        None,
+    )
+    if origin_idx is None or dest_idx is None or dest_idx <= origin_idx:
+        return None, None
+
+    origin_loc = locations[origin_idx]
+    dest_loc = locations[dest_idx]
+
+    origin_time = origin_loc.get("gbttBookedDeparture")
+    dest_time = dest_loc.get("gbttBookedArrival") or dest_loc.get(
+        "gbttBookedDeparture"
+    )
+    if not origin_time or not dest_time:
+        return None, None
+
+    journey = _minutes_between(origin_time, dest_time)
+    stops = dest_idx - origin_idx - 1
+    return journey, stops
+
+
 def parse_search(raw: dict, dest_crs: str) -> list[ServiceSummary]:
     services = raw.get("services") or []
     out: list[ServiceSummary] = []

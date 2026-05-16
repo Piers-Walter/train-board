@@ -1,6 +1,6 @@
 import json
 
-from app.parser import parse_search
+from app.parser import parse_search, parse_service_detail
 
 
 def test_parse_search_on_time_service(fixture_text):
@@ -49,3 +49,39 @@ def test_parse_search_empty_when_no_services():
     summaries = parse_search({"services": None}, dest_crs="CBG")
 
     assert summaries == []
+
+
+def test_parse_service_detail_journey_time_and_stops(fixture_text):
+    raw = json.loads(fixture_text("rtt_service_detail_let_cbg.json"))
+
+    journey, stops = parse_service_detail(raw, origin_crs="LET", dest_crs="CBG")
+
+    # 09:14 LET -> 09:52 CBG = 38 minutes
+    assert journey == 38
+    # LET -> BAL, ASF, ROY, MEL, SED, FOX -> CBG : 6 intermediate stops
+    assert stops == 6
+
+
+def test_parse_service_detail_missing_origin_returns_none(fixture_text):
+    raw = json.loads(fixture_text("rtt_service_detail_let_cbg.json"))
+
+    journey, stops = parse_service_detail(raw, origin_crs="ZZZ", dest_crs="CBG")
+
+    assert journey is None
+    assert stops is None
+
+
+def test_parse_service_detail_handles_overnight():
+    raw = {
+        "locations": [
+            {"crs": "LET", "gbttBookedDeparture": "2350"},
+            {"crs": "STV", "gbttBookedArrival": "2355",
+             "gbttBookedDeparture": "2356"},
+            {"crs": "FPK", "gbttBookedArrival": "0010"},
+        ]
+    }
+
+    journey, stops = parse_service_detail(raw, origin_crs="LET", dest_crs="FPK")
+
+    assert journey == 20
+    assert stops == 1
