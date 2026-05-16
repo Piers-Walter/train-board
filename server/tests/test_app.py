@@ -25,7 +25,7 @@ class StubRttClient:
 
 @pytest.fixture
 def settings(monkeypatch):
-    monkeypatch.setenv("RTT_ACCESS_TOKEN", "mytoken")
+    monkeypatch.setenv("RTT_API_KEY", "mytoken")
     monkeypatch.setenv("ORIGIN_CRS", "LET")
     monkeypatch.setenv("DESTINATION_CRS", "CBG")
     return Settings(_env_file=None)

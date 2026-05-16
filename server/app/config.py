@@ -11,7 +11,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    rtt_access_token: str
+    rtt_api_key: str
     origin_crs: str = "LET"
     destination_crs: Annotated[list[str], NoDecode] = ["CBG", "KGX", "STP"]
     cache_ttl_seconds: int = 60

@@ -4,13 +4,13 @@ from app.config import Settings
 
 
 def test_settings_load_required_fields(monkeypatch):
-    monkeypatch.setenv("RTT_ACCESS_TOKEN", "mytoken")
+    monkeypatch.setenv("RTT_API_KEY", "mytoken")
     monkeypatch.delenv("ORIGIN_CRS", raising=False)
     monkeypatch.delenv("DESTINATION_CRS", raising=False)
 
     settings = Settings(_env_file=None)
 
-    assert settings.rtt_access_token == "mytoken"
+    assert settings.rtt_api_key == "mytoken"
     assert settings.origin_crs == "LET"
     assert settings.destination_crs == ["CBG", "KGX", "STP"]
     assert settings.cache_ttl_seconds == 60
@@ -19,7 +19,7 @@ def test_settings_load_required_fields(monkeypatch):
 
 
 def test_destination_crs_parsed_from_csv(monkeypatch):
-    monkeypatch.setenv("RTT_ACCESS_TOKEN", "mytoken")
+    monkeypatch.setenv("RTT_API_KEY", "mytoken")
     monkeypatch.setenv("DESTINATION_CRS", "CBG, KGX ,STP")
 
     settings = Settings(_env_file=None)
@@ -28,7 +28,7 @@ def test_destination_crs_parsed_from_csv(monkeypatch):
 
 
 def test_missing_credentials_raises(monkeypatch):
-    monkeypatch.delenv("RTT_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("RTT_API_KEY", raising=False)
 
     with pytest.raises(Exception):
         Settings(_env_file=None)

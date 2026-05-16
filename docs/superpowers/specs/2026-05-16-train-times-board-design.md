@@ -49,7 +49,7 @@ Loaded by the server via `pydantic-settings` from `.env`:
 
 | Key | Required | Default | Description |
 |---|---|---|---|
-| `RTT_ACCESS_TOKEN` | yes | — | Realtime Trains v2 API bearer token |
+| `RTT_API_KEY` | yes | — | Realtime Trains v2 long-life API key (used to exchange for a short-life access token) |
 | `ORIGIN_CRS` | no | `LET` | 3-letter CRS code for the origin station |
 | `DESTINATION_CRS` | no | `CBG,KGX,STP` | Comma-separated CRS list, in display order |
 | `CACHE_TTL_SECONDS` | no | `60` | TTL for the `/search` response cache |
@@ -63,9 +63,19 @@ Invalid CRS codes log a warning at startup and are skipped from `/api/config`.
 ### Modules
 
 - **`config.py`** — `Settings` (pydantic-settings) loaded from `.env`.
-- **`rtt_client.py`** — Thin async wrapper around the RTT v2 REST API using
-  `httpx.AsyncClient` with HTTP Bearer token auth (`Authorization: Bearer <token>`).
-  Base URL: `https://data.rtt.io`. Two methods:
+- **`rtt_client.py`** — Async wrapper around the RTT v2 REST API using
+  `httpx.AsyncClient`. Base URL: `https://data.rtt.io`.
+
+  **Two-step auth**: The client takes a long-life `api_key` (from `RTT_API_KEY`).
+  Before any data call it exchanges that key for a short-life access token via
+  `GET /api/get_access_token` (Bearer: api_key). The returned `token` and
+  `validUntil` are cached; the access token is reused until within 60 s of
+  `validUntil`, then refreshed automatically. An `asyncio.Lock` prevents
+  concurrent refreshes during cold start. If a data call returns 401 with a
+  token we believed was valid, the cached token is invalidated and a fresh
+  exchange is attempted once before raising `RttUnavailable`.
+
+  Two data methods:
   - `search(origin: str, destination: str) -> RawSearchResponse` — calls
     `GET /rtt/location?code=gb-nr:{origin}&filterTo=gb-nr:{destination}`.
     Returns the list of departures with summary info only (times, destination,
@@ -76,7 +86,7 @@ Invalid CRS codes log a warning at startup and are skipped from `/api/config`.
     per-service detail including `service.locations[]` (the calling pattern),
     needed to compute journey time and stop count.
 
-  No business logic; just I/O + JSON decode.
+  No business logic beyond auth; just I/O + JSON decode.
 - **`models.py`** — Public pydantic models the API returns. See below.
 - **`parser.py`** — Pure functions:
   - `parse_search(raw, dest_crs) -> list[ServiceSummary]` — turns the search

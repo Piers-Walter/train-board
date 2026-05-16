@@ -14,7 +14,7 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()
     rtt = rtt_client or RttClient(
-        access_token=settings.rtt_access_token,
+        api_key=settings.rtt_api_key,
     )
     departures_service = DeparturesService(
         rtt=rtt,
