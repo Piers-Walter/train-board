@@ -82,7 +82,10 @@ Invalid CRS codes log a warning at startup and are skipped from `/api/config`.
     `service_uid`, `run_date`).
   - `parse_service_detail(raw, origin_crs, dest_crs) -> tuple[int | None, int | None]` —
     returns `(journey_minutes, calling_points_count)` from the per-service
-    detail's `locations[]`.
+    detail's `locations[]`. **Computed from scheduled times only**
+    (`gbttBookedDeparture` / `gbttBookedArrival`), never realtime times, so
+    that the result is an immutable property of the service run and a
+    cached service-detail response stays correct as delays accrue.
 
   Pure, easy to unit-test from captured fixtures.
 
@@ -242,6 +245,13 @@ the client on port 80 (or a host port of choice). Internal network only for
 the server.
 
 ## Open considerations
+
+- **Cache freshness vs. delays**: All time-sensitive fields shown to the
+  user (delay at LET, expected time, cancellation, platform) come from the
+  `/search` response, cached for 60s — so a newly-incurred delay appears
+  within a minute. The 15-minute service-detail cache only feeds
+  `journey_minutes` and `calling_points_count`, both derived from the
+  scheduled timetable and therefore unaffected by delays.
 
 - **Rate limits**: With the 60s search cache plus the 15-minute
   service-detail cache, a steady-state board of N destinations costs roughly
